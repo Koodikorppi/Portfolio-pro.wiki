@@ -11,12 +11,12 @@
 ## DoD (Definition of Done)
 
 ### Coding is done when
+* Application is working
 * Code is refactored
 * Code is formatted
 * Unnecessary lines are removed
 
 ### Testing is done when
-* Application is working
 * Backend is tested
 * Frontend is tested
 * Testing is automatic in pipeline
