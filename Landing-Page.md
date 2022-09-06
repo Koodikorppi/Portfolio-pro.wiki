@@ -1,3 +1,11 @@
+## Project information
+| Heading| Description |
+| ------------- |:-------------:|
+| Project name |  Portfolio Pro web app |
+| Project description | Online platform to create, edit and publish portfolios and CVs |
+| Team members | Wille Kurru, Teemu Kautto, Simö Häkkinen & Aki Kurvinen |
+| Practices| ? |
+
 ## WoW (Ways of Working)
 
 ### Working agreements
