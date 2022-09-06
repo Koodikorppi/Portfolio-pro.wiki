@@ -33,3 +33,10 @@
 ### Deploy is done when
 * App is live on AWS server
 * Deployment pipeline is automatic
+
+### Links to other pages
+    - Requirements
+    - Scrum
+    - Design
+    - Testing
+    - Installation and Maintenance
