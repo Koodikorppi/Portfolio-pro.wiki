@@ -3,6 +3,8 @@
 - Section has 1 heading and 1 layout component (grid/image gallery/video gallery/side-scroller)
 - Layout component has multiple items (images,  text, comulns, rows)
 
+- Different DB for media items and other stuff
+
 Best practices on storing large dataobjects in database:
 https://www.youtube.com/watch?v=OxNxheQkFTc
 
