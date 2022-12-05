@@ -13,7 +13,7 @@
   - (Optional) GitHub action when branch is merged to Main
 
 - Tools
-  - pytohn
+  - python
   - pytest
   - requests
 
