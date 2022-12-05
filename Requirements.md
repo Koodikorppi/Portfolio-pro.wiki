@@ -8,11 +8,11 @@ In the market there is already a lot of free but still highly customizable site 
 
 ## Technical requirements
 ## Functional requirements
-*As a graphic designer, I want to showcase my designs, so that I can demonstrate my skills to employers.*
-- Feature: Resizable box component to add small or large images to showcase graphic design
-*As a freelancer photographer, I want online image gallery to showcase my best shots to potential customers.*
-- Feature: Large background images and resizable smaller images
-*As an engineer, I want platform to demonstrate project phases so that employers can view my thought process.*
-- Feature: Horizontally scrolling component to showcase project phases
+- *As a graphic designer, I want to showcase my designs, so that I can demonstrate my skills to employers.*  
+  - Feature: Resizable box component to add small or large images to showcase graphic design  
+- *As a freelancer photographer, I want online image gallery to showcase my best shots to potential customers.*  
+  - Feature: Large background images and resizable smaller images  
+- *As an engineer, I want platform to demonstrate project phases so that employers can view my thought process.*  
+  - Feature: Horizontally scrolling component to showcase project phases  
 ## Non-functional requirements
 ## Interfaces 
