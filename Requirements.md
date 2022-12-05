@@ -18,3 +18,4 @@ In the market there is already a lot of free but still highly customizable site 
 ## Non-functional requirements
 GDPR may have affect on emails stored during the login and new user verification process
 ## Interfaces 
+User with any browser is viewing the React (AWS Amplify) frontend which is connected to (AWS API Gateway) backend which uses (AWS RDS PostgreSQL) database by using AWS Lambdas.
