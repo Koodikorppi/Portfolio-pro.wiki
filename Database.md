@@ -13,3 +13,4 @@ Create postgresql database
 https://aws.amazon.com/getting-started/hands-on/create-connect-postgresql-db/
 
 - Different DB for media items and other stuff
+RDS Postgres
