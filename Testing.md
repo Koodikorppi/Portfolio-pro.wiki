@@ -1,5 +1,5 @@
 
-- Testing strategy - when and where and how
+- Testing strategy for AWS API Gateway 
   - Manual when deployed
   - (Optional) GitHub action when branch is merged to Main
 
@@ -12,7 +12,7 @@
     - test get api
         - success because api is running
     - test post signup missing args fail
-       because - fails because missing arguments
+        - fails because missing arguments
     - test post signup email taken fail
         - fails because email is taken
     - test post signup user taken fail
