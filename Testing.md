@@ -1,5 +1,14 @@
+## Testing strategy for React frontend
+- Manual when deployed
+- (Optional) GitHub action when branch is merged to Main
 
-- Testing strategy for AWS API Gateway 
+- Tools
+    - Cypress
+- Test cases
+    - Login
+        - success because credentials are correct
+
+## Testing strategy for AWS API Gateway 
   - Manual when deployed
   - (Optional) GitHub action when branch is merged to Main
 
