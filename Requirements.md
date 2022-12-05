@@ -16,4 +16,5 @@ In the market there is already a lot of free but still highly customizable site 
 - *As an engineer, I want platform to demonstrate project phases so that employers can view my thought process.*  
   - Feature: Horizontally scrolling component to showcase project phases  
 ## Non-functional requirements
+GDPR may have affect on emails stored during the login and new user verification process
 ## Interfaces 
