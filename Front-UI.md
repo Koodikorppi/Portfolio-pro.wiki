@@ -1,5 +1,5 @@
 content goes here
-- React
+- React (JS)
 - AWS Amplify
 - HTML
 - CSS
