@@ -4,6 +4,7 @@
 - Layout component has multiple items (images,  text, columns, rows)
 
 RDS Postgresql database is split into 4 tables:
+
 users table has all of the verified users.
 ![image](https://user-images.githubusercontent.com/74126066/206320321-ff9f9484-9edb-4114-a52e-4141dceffa83.png)
 
