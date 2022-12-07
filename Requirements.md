@@ -7,6 +7,13 @@ Non-coding persons need visual WYSIWYG editors and enough personalization option
 In the market there is already a lot of free but still highly customizable site builders with fabulous themes. Analysing competitors and finding the core functions could be difficult without large scale user interviews and surveys.
 
 ## Technical requirements
+- React v18.2.0
+- Node.js v16.13.2
+- AWS:
+  - Amplify
+  - Lamda
+  - PostgreSQL
+  - S3
 ## Functional requirements
 - *As a graphic designer, I want to showcase my designs, so that I can demonstrate my skills to employers.*  
   - Feature: Resizable box component to add small or large images to showcase graphic design  
