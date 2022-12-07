@@ -12,7 +12,7 @@
    -	Add slides
    -	Use components above in slides
 
-## Teach
+## Tech
 - React (JS)
 - AWS Amplify
 - HTML
