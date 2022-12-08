@@ -221,79 +221,79 @@ def lambda_handler(event, context):
 
 ``` 
 
-3. logIn:  
+3. loadPreviewComponents:  
 
 ```python
 
 ```
 
-4. logIn:  
+4. loadPreviewSections:  
 
 ```python
 
 ```
 
-5. logIn:  
+5. verifyPendingUser:  
 
 ```python
 
 ```
 
-6. logIn:  
+6. savePortfolio:  
 
 ```python
 
 ```
 
-7. logIn:  
+7. loadSections:  
 
 ```python
 
 ```
 
-8. logIn:  
+8. loadComponents:  
 
 ```python
 
 ```
 
-9. logIn:  
+9. deleteSection:  
 
 ```python
 
 ```
 
-10. logIn:  
+10. deleteAccount:  
 
 ```python
 
 ```
 
-11. logIn:  
+11. getSignedUrl:  
 
 ```python
 
 ```
 
-12. logIn:  
+12. updatePreviewStatus:  
 
 ```python
 
 ```
 
-13. logIn:  
+13. verifyEmail:  
 
 ```python
 
 ```
 
-14. logIn:  
+14. updatePassword:  
 
 ```python
 
 ```
 
-15. logIn:  
+15. updateEmail:  
 
 ```python
 
