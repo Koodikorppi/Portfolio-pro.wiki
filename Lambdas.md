@@ -1,7 +1,6 @@
 These are the Lambda functions that functions as the projects backend:  
 signUp:  
-`
-import json
+`import json
 import psycopg2
 import jwt
 import uuid
@@ -18,4 +17,124 @@ def lambda_handler(event, context):
             "message": "Missing arguments"
         }
         raise Exception(json.dumps(response))
-    `
+    
+    if len(event['email'])<=0 or len(event['username'])<=0 or len(event['password'])<=0:
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    
+    response = {
+        "statusCode": 401,
+        "message": "Catastrophic error"
+    }
+    try:
+        #Connect to the Postgresql database
+        conn = psycopg2.connect(
+            host=os.environ['host'],
+            database=os.environ['database'],
+            user=os.environ['user'],
+            password=os.environ['password']
+        )
+        cursor = conn.cursor()
+        #Check that username is not taken by another user that is pending email verification
+        postgreSQL_select_Query = "SELECT * FROM pending_users WHERE username=%s"
+        cursor.execute(postgreSQL_select_Query, (event['username'],))
+        user_records = cursor.fetchall()
+        #If username is taken by another user check the pending users creation date, if 10 minutes has passed, delete pending user
+        #If 10 minutes has not passed since user creation date, raise error
+        if user_records:
+            if datetime.datetime.now(datetime.timezone.utc) - user_records[0][4] > datetime.timedelta(minutes=10):
+                delete_query = "DELETE FROM pending_users WHERE id = %s"
+                cursor.execute(delete_query, (str(user_records[0][0]),))
+                conn.commit()
+            else:
+                response = {
+                    "statusCode": 401,
+                    "message": "Account with this username is already pending, check your email"
+                }
+                raise Exception(json.dumps(response))
+        #Check that email is not taken by another user that is pending email verification
+        postgreSQL_select_Query = "SELECT * FROM pending_users WHERE email=%s"
+        cursor.execute(postgreSQL_select_Query, (event['email'],))
+        user_records = cursor.fetchall()
+        #If email is taken by another user check the pending users creation date, if 10 minutes has passed, delete pending user
+        #If 10 minutes has not passed since user creation date, raise error
+        if user_records:
+            if datetime.datetime.now(datetime.timezone.utc) - user_records[0][4] > datetime.timedelta(minutes=10):
+                delete_query = "DELETE FROM pending_users WHERE id = %s"
+                cursor.execute(delete_query, (str(user_records[0][0]),))
+                conn.commit()
+            else:
+                response = {
+                    "statusCode": 401,
+                    "message": "Account with this email is already pending, check your email"
+                }
+                raise Exception(json.dumps(response))
+        #Check that username is not taken by another user, if it is taken raise error
+        postgreSQL_select_Query = "SELECT * FROM users WHERE username=%s"
+        cursor.execute(postgreSQL_select_Query, (event['username'],))
+        user_records = cursor.fetchall()
+        if user_records:
+            response = {
+                "statusCode": 401,
+                "message": "Username taken"
+            }
+            raise Exception(json.dumps(response))
+        #Check that email is not taken by another user, if it is taken raise error
+        postgreSQL_select_Query = "SELECT * FROM users WHERE email=%s"
+        cursor.execute(postgreSQL_select_Query, (event['email'],))
+        user_records = cursor.fetchall()
+        if user_records:
+            response = {
+                "statusCode": 401,
+                "message": "Email taken"
+            }
+            raise Exception(json.dumps(response))
+        # create uuid for user, check if it already exists, if it does make a new one until it doesn't exist (redundant, since chance of collision is minimal)
+        id = str(uuid.uuid4())
+        postgreSQL_select_Query = "SELECT * FROM pending_users WHERE id=%s"
+        cursor.execute(postgreSQL_select_Query, (id,))
+        user_records = cursor.fetchall()
+        while user_records:
+            id = str(uuid.uuid4())
+            postgreSQL_select_Query = "SELECT * FROM pending_users WHERE id=%s"
+            cursor.execute(postgreSQL_select_Query, (id,))
+            user_records = cursor.fetchall()
+        #Salt and hash password
+        pw = event['password'].encode()
+        salt = bcrypt.gensalt()
+        hashed = bcrypt.hashpw(pw, salt)
+        #Create hash used in email verification
+        verification_hash = uuid.uuid4().hex
+    except:
+        raise Exception(json.dumps(response))
+    try:
+        #Insert user into database as a user that needs email verification
+        insert_query = "INSERT INTO pending_users (id, username, email, password_hash, created_at, verification) VALUES (%s,%s,%s,%s,NOW(),%s)"
+        insert = (id,event['username'],event['email'], hashed.decode(), verification_hash)
+        cursor.execute(insert_query, insert)
+        conn.commit()
+    except:
+        response = {
+            "statusCode": 401,
+            "message": "Catastrophic error while creating user"
+        }
+        raise Exception(json.dumps(response))
+    try:
+        #Send email with verification link
+        url = "https://main.dsbrm4nuc1jgz.amplifyapp.com/user/{}/verify-1/{}".format(id, verification_hash)
+        contents = ["Please verify your email to access the service via the following link: <a href={}>Here</a>".format(url)]
+        yagmail.SMTP(os.environ['sender_email'],os.environ['sender_email_key']).send(event['email'], 'Signup email from Portfolio Pro', contents)
+    except:
+        response = {
+            "statusCode": 401,
+            "message": "Catastrophic error while sending email"
+        }
+        raise Exception(json.dumps(response))
+    
+    return {
+        "message":"Successfully created user and sent email"
+    }
+`
