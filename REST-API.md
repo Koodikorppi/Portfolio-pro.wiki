@@ -20,8 +20,6 @@ Api call to /signup invokes the Lambda signUp. This is a POST call with paramete
 
 Api call to /login invokes the Lambda logIn. This is a POST call with parameters username, password. It returns either 200 or 401 response.
 
-Api call to /login invokes the Lambda logIn. This is a POST call with parameters username, password. It returns either 200 or 401 response.
-
 Api call to /loadpreviewcomponents invokes the Lambda loadPreviewComponents . This is a POST call with parameters url, sectionId. It returns either 200 or 401 response.
 
 Api call to /loadpreviewsections invokes the Lambda loadPreviewSections . This is a POST call with parameters url. It returns either 200 or 401 response.
@@ -44,5 +42,7 @@ Api call to /user/getsignedurl invokes the Lambda getSignedUrl. This is a POST c
 Api call to /user/updatepreviewstatus invokes the Lambda updatePreviewStatus. This is a POST call with parameters userId, is_public, url. It returns either 200 or 401 response.
 
 Api call to /user/verifyemail invokes the Lambda verifyEmail. This is a POST call with parameters userId, updateHash. It returns either 200 or 401 response.
+
+Api call to /user/updatepassword invokes the Lambda updatePassword. This is a POST call with parameters userId, oldpassword, newpassword. It returns either 200 or 401 response.
 
 Api call to /user/updateemail invokes the Lambda updateEmail. This is a PATCH call with parameters userId, newEmail. It returns either 200 or 401 response.
