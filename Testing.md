@@ -4,9 +4,17 @@
 
 - Tools
     - Cypress
-- Test cases
+- Test cases(e2e)
     - Login
         - success because credentials are correct
+    - Login and change header name and test text editor
+        - success
+    - Login and change login layout
+        - success
+    - Login, write some text and delete all sections
+        - success
+
+
 
 ## Testing strategy for AWS API Gateway 
   - Manual when deployed
