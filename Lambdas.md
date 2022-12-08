@@ -1,6 +1,9 @@
 These are the Lambda functions that functions as the projects backend:  
 
-1. signUp:  `import json
+1. signUp:  
+
+```python
+import json
 import psycopg2
 import jwt
 import uuid
@@ -137,4 +140,6 @@ def lambda_handler(event, context):
     return {
         "message":"Successfully created user and sent email"
     }
-`
+
+
+```
