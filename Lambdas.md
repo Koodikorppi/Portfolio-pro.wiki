@@ -143,3 +143,80 @@ def lambda_handler(event, context):
 
 
 ```
+
+2. logIn:  
+
+```python
+import json
+import psycopg2
+import jwt
+import bcrypt
+import os
+
+def lambda_handler(event, context):
+    #Check for username and password in event, if they arent in event or they are an empty string raise error
+    if not("username" in event) or not("password" in event):
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    if len(event['username'])<=0 or len(event['password'])<=0:
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    response = {
+        "statusCode": 401,
+        "message": "Catastrophic error"
+    }
+    try:
+        #Connect to the database
+        conn = psycopg2.connect(
+            host=os.environ['host'],
+            database=os.environ['database'],
+            user=os.environ['user'],
+            password=os.environ['password']
+        )
+        cursor = conn.cursor()
+        #Check if the user has verified their account by email, if they haven't, prompt them to check their email for the verification link by raising an error
+        verification_query = "SELECT * FROM pending_users WHERE username =%s"
+        cursor.execute(verification_query, (event['username'],))
+        unverified_user = cursor.fetchall()
+        if unverified_user:
+            response = {
+                "statusCode": 401,
+                "message": "User verification is in progress, please check your email for the link."
+            }
+            raise Exception(json.dumps(response))
+        #Select user from users table by username
+        query = "SELECT * FROM users WHERE username=%s"
+        cursor.execute(query, (event['username'],))
+        user = cursor.fetchall()
+        #If user does not exist raise error
+        if(len(user) == 0):
+            response = {
+                "statusCode": 401,
+                "message": "Could not identify user, credetials might be wrong"
+            }
+            raise Exception(json.dumps(response))
+        #Compare password hash to the password in event, if they do not match raise error
+        if not bcrypt.checkpw(event['password'].encode(), user[0][3].encode()):
+            response = {
+                "statusCode": 401,
+                "message": "Could not identify user, credetials might be wrong"
+            }
+            raise Exception(json.dumps(response))
+        #Create a JWT token that is used to check if user is logged in in frontend
+        token = jwt.encode({"userId": user[0][0], "email": user[0][2]}, os.environ['JWT_KEY'], algorithm='HS256')
+    except:
+        raise Exception(json.dumps(response))
+    return {
+        'token': token,
+        'userId': user[0][0],
+        "public": user[0][5],
+        'userUrl': user[0][6]
+    }
+
+``` 
