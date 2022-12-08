@@ -1,6 +1,7 @@
 These are the Lambda functions that functions as the projects backend:  
 signUp:  
-`import json
+`
+import json
 import psycopg2
 import jwt
 import uuid
