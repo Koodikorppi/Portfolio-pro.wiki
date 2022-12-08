@@ -10,3 +10,7 @@ Project uses AWS API Gateway REST API to call Lambda functions that interact wit
 Full overview of the API paths.
 
 ![image](https://user-images.githubusercontent.com/74126066/206320906-8cd80296-dcc7-498a-9c2e-e9dc1941aa89.png)
+
+AWS API Gateway address: [https://x4hw8n8xca.execute-api.eu-north-1.amazonaws.com/prod/](https://x4hw8n8xca.execute-api.eu-north-1.amazonaws.com/prod/signup)
+
+
