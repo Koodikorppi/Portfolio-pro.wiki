@@ -26,4 +26,7 @@ Api call to /loadpreviewcomponents invokes the Lambda loadPreviewComponents . Th
 
 Api call to /loadpreviewsections invokes the Lambda loadPreviewSections . This is a POST call with parameters url. It returns either 200 or 401 response.
 
+Api call to /user/verify invokes the Lambda verifyPendingUser. This is a POST call with parameters id, verification. It returns either 200 or 401 response.
 
+These API endpoints need authorization:  
+Api call to /user/save invokes the Lambda savePortfolio. This is a POST call with parameters id, userId, name, layout, background, position, data[{ slotid, posid, type, value }]. It returns either 200 or 401 response.
