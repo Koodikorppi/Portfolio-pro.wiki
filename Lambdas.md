@@ -6,6 +6,7 @@ import jwt # JWT tokens are used for tracking login status in frontend
 import uuid # uuid is used for variety of purposes to give unique identifiers
 import bcrypt # bcrypt is used for password encryption
 import yagmail # yagmail is used to send emails for account verification purposes
+import boto3 # boto3 is used to communicate with the S3 Bucket
 ```
 
 1. signUp:  
