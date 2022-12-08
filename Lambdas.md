@@ -1,4 +1,12 @@
 These are the Lambda functions that functions as the projects backend:  
+Python libraries that are used in the project
+```python
+import psycopg2 # psycopg2 is used for communicating with RDS Postgresql database
+import jwt # JWT tokens are used for tracking login status in frontend
+import uuid # uuid is used for variety of purposes to give unique identifiers
+import bcrypt # bcrypt is used for password encryption
+import yagmail # yagmail is used to send emails for account verification purposes
+```
 
 1. signUp:  
 
