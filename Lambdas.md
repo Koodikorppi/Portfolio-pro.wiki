@@ -1112,3 +1112,59 @@ def lambda_handler(event, context):
     }
 
 ```
+
+16. authorizer:  
+
+```python
+import json
+import jwt
+import os
+
+def lambda_handler(event, context):
+    
+    #Check event for token and token length
+    if not("authorizationToken" in event):
+        response = {
+            "statusCode": 401,
+            "body": "Missing arguments"
+            
+        }
+        raise Exception(json.dumps(response))
+    if len(event['authorizationToken'])<=0:
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+        
+    try:
+        #Split authorizationToken to token and userId 
+        token, userId = event['authorizationToken'].split(',')
+        #Check that userId encoded in token is same as the userId in authorizationToken. If they match allow access to resource.
+        decodedToken = jwt.decode(token, os.environ['JWT_KEY'], algorithms=["HS256"])
+        if userId == decodedToken['userId']:
+            auth='Allow'
+        else:
+            auth = 'Deny'
+        #authResponse has to be in this format for AWS
+        authResponse = { 
+            "principalId": "abc123", 
+            "policyDocument": { 
+                "Version": "2012-10-17", 
+                "Statement": [{
+                    "Action": "execute-api:Invoke", 
+                    "Resource": [
+                        "arn:aws:execute-api:eu-north-1:372576978893:x4hw8n8xca/*/*/user/*"
+                        ], 
+                        "Effect": auth}
+                    ]
+            }
+        }
+    except:
+        response = {
+            "statusCode": 500,
+            "body": "Something went wrong"
+        }
+        raise Exception(json.dumps(response))
+    return authResponse
+```
