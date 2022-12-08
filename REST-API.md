@@ -1,4 +1,3 @@
-Backend goes here
 Lamda + API Gateway
 
 The project is done using serverless methods. 
