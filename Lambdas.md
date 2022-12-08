@@ -220,3 +220,81 @@ def lambda_handler(event, context):
     }
 
 ``` 
+
+3. logIn:  
+
+```python
+
+```
+
+4. logIn:  
+
+```python
+
+```
+
+5. logIn:  
+
+```python
+
+```
+
+6. logIn:  
+
+```python
+
+```
+
+7. logIn:  
+
+```python
+
+```
+
+8. logIn:  
+
+```python
+
+```
+
+9. logIn:  
+
+```python
+
+```
+
+10. logIn:  
+
+```python
+
+```
+
+11. logIn:  
+
+```python
+
+```
+
+12. logIn:  
+
+```python
+
+```
+
+13. logIn:  
+
+```python
+
+```
+
+14. logIn:  
+
+```python
+
+```
+
+15. logIn:  
+
+```python
+
+```
