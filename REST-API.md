@@ -11,11 +11,11 @@ Full overview of the API paths.
 
 ![image](https://user-images.githubusercontent.com/74126066/206320906-8cd80296-dcc7-498a-9c2e-e9dc1941aa89.png)
 
-AWS API Gateway address: [https://x4hw8n8xca.execute-api.eu-north-1.amazonaws.com/prod](https://x4hw8n8xca.execute-api.eu-north-1.amazonaws.com/prod)  All commented Lambda code is on the Lambdas page.
+AWS API Gateway address: [https://x4hw8n8xca.execute-api.eu-north-1.amazonaws.com/prod](https://x4hw8n8xca.execute-api.eu-north-1.amazonaws.com/prod)  
+All commented Lambda code is on the Lambdas page.
 
 
-These API endpoints do not need authorization:
-
+These API endpoints do not need authorization:  
 Api call to /signup invokes the Lambda signUp. This is a POST call with parameters email, password, username. It returns either 200 or 401 response.
 
 Api call to /login invokes the Lambda logIn. This is a POST call with parameters username, password. It returns either 200 or 401 response.
