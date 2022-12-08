@@ -224,55 +224,623 @@ def lambda_handler(event, context):
 3. loadPreviewComponents:  
 
 ```python
+import json
+import psycopg2
+import os
 
+def lambda_handler(event, context):
+    #Check for url and sectionId in event, if they arent in event or they are an empty string raise error
+    if not("url" in event) or not("sectionId" in event):
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    if len(event['url'])<=0 or len(event['sectionId'])<=0:
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    response = {
+            "statusCode": 401,
+            "message": "Catastrophic error"
+        }
+    try:
+        #Connect to the database
+        conn = psycopg2.connect(
+            host=os.environ['host'],
+            database=os.environ['database'],
+            user=os.environ['user'],
+            password=os.environ['password']
+        )
+        cursor = conn.cursor()
+        #Select user by users url
+        postgreSQL_select_Query = "SELECT * FROM users WHERE user_url=%s"
+        cursor.execute(postgreSQL_select_Query, (event['url'],))
+        user_records = cursor.fetchall()
+        #If url is not found in database raise error
+        if(len(user_records) == 0):
+            response = {
+                "statusCode": 401,
+                "message": "Url not found"
+            }
+            raise Exception(json.dumps(response))
+        #If user has not set url public, raise error
+        if not user_records[0][5]:
+            response = {
+                "statusCode": 405,
+                "message": "No permission to access resource"
+            }
+            raise Exception(json.dumps(response))
+        #Select all components in the section that user has created
+        postgreSQL_select_Query = "SELECT * FROM components WHERE sectionid=%s"
+        cursor.execute(postgreSQL_select_Query, (event['sectionId'],))
+        components = cursor.fetchall()
+        #Select section by id to grab layout and background
+        section_query = "SELECT * FROM sections WHERE id=%s"
+        cursor.execute(section_query, (event['sectionId'],))
+        section = cursor.fetchall()
+        #Create a JSON array of components
+        resp = []
+        for component in components:
+            print(component)
+            item = {
+                "type": component[1],
+                "value": component[2],
+                "slotid":component[3],
+                "posid":component[3]
+            }
+            resp.append(item)
+        return {
+            "layout": section[0][3],
+            "background": section[0][4],
+            "components": resp
+        }
+    except Exception as e:
+        raise Exception(json.dumps(response))
+
+    response = {
+        "statusCode": 401,
+        "message": "Catastrophic error, lambda function did not properly return"
+    }
+    raise Exception(json.dumps(response))
 ```
 
 4. loadPreviewSections:  
 
 ```python
+import json
+import psycopg2
+import os
+
+def lambda_handler(event, context):
+    #Check event for url, if not found or it is an empty string raise error
+    if not("url" in event):
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    if len(event['url'])<=0:
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    
+    response = {
+        "statusCode": 401,
+        "message": "Catastrophic error"
+    }
+    
+    try:
+        #Connect to the database
+        conn = psycopg2.connect(
+            host=os.environ['host'],
+            database=os.environ['database'],
+            user=os.environ['user'],
+            password=os.environ['password']
+        )
+        cursor = conn.cursor()
+        #Select user by the users url
+        postgreSQL_select_Query = "SELECT * FROM users WHERE user_url=%s"
+        cursor.execute(postgreSQL_select_Query, (event['url'],))
+        user_records = cursor.fetchall()
+        #If url is not found in database raise error
+        if(len(user_records) == 0):
+            response = {
+                "statusCode": 401,
+                "message": "Url not found"
+            }
+            raise Exception(json.dumps(response))
+        #If the user has not set the url to be public, raise error
+        if not user_records[0][5]:
+            response = {
+                "statusCode": 405,
+                "message": "No permission to access resource"
+            }
+            raise Exception(json.dumps(response))
+        #Select all of the users sections by user id
+        postgreSQL_select_Query = "SELECT * FROM sections WHERE userid=%s"
+        cursor.execute(postgreSQL_select_Query, (user_records[0][0],))
+        sections = cursor.fetchall()
+        #Return JSON array of sections to frontend
+        resp = []
+        for section in sections:
+            item = {
+                "id": section[0],
+                "name": section[2],
+                "position":section[5]
+            }
+            resp.append(item)
+        return resp
+    except:
+        raise Exception(json.dumps(response))
+    
+    response = {
+        "statusCode": 401,
+        "message": "Catastrophic error, lambda function did not properly return"
+    }
+    raise Exception(json.dumps(response))
 
 ```
 
 5. verifyPendingUser:  
 
 ```python
+import json
+import psycopg2
+import os
+
+def lambda_handler(event, context):
+    #Check event for the verification hash and userId
+    if not("verification" in event) or not("id" in event):
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    if len(event['verification'])<=0 or len(event['id'])<=0:
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    try:
+        #Connect to the database
+        conn = psycopg2.connect(
+            host=os.environ['host'],
+            database=os.environ['database'],
+            user=os.environ['user'],
+            password=os.environ['password']
+        )
+        cursor = conn.cursor()
+        #Select the pending user that matches both the userId and verification hash
+        postgreSQL_select_Query = "SELECT * FROM pending_users WHERE id = %s AND verification=%s"
+        cursor.execute(postgreSQL_select_Query, (event['id'],event['verification']))
+        user_records = cursor.fetchall()
+        #If user is not found raise error
+        if len(user_records)>0:
+            user_records = user_records[0]
+        else:
+            response = {
+                "statusCode": 401,
+                "message": "No user found"
+            }
+            raise Exception(json.dumps(response))
+        #If the user exists in pending_users table, insert the user into the users table and delete the user from pending_users table
+        if user_records:
+            insert_query = """ INSERT INTO users (id, username, email, password_hash, created_at, is_public, user_url) VALUES (%s,%s,%s,%s,NOW(),%s,%s)"""
+            insert = (user_records[0],user_records[1],user_records[2],user_records[3], False, "")
+            cursor.execute(insert_query, insert)
+            conn.commit()
+            delete_query = "DELETE FROM pending_users WHERE id = %s"
+            cursor.execute(delete_query, (str(user_records[0]),))
+            conn.commit()
+        
+    return {
+        "message":"Successfully verified user"
+    }
 
 ```
 
 6. savePortfolio:  
 
 ```python
+import json
+import psycopg2
+import os
 
+def lambda_handler(event, context):
+    #Check event for parameters, and their length, if they are not found raise error
+    if not("background" in event) or not("id" in event) or not("layout" in event) or not("name" in event) or not("position" in event) or not("userId" in event):
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    if len(event['background'])<=0 or len(event['id'])<=0 or len(event['layout'])<=0 or len(event['name'])<=0 or len(event['userId'])<=0:
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    try:
+        #Connect to database
+        conn = psycopg2.connect(
+            host=os.environ['host'],
+            database=os.environ['database'],
+            user=os.environ['user'],
+            password=os.environ['password']
+        )
+        cursor = conn.cursor()
+        #check if user has section with given id
+        check_if_section_exists_for_user = "SELECT * FROM sections WHERE userid=%s"
+        cursor.execute(check_if_section_exists_for_user, (event['userId'],))
+        user_sections = cursor.fetchall()
+        #if user has section by given id, delete it. this also deletes components linked to the section by cascading.
+        if user_sections:
+            delete_query = "DELETE FROM sections WHERE id = %s"
+            cursor.execute(delete_query, (event['id'],))
+            conn.commit()
+    except:
+        response = {
+            "statusCode": 401,
+            "message": "Catastrophic error"
+        }
+        raise Exception(json.dumps(response))
+    
+    #if user does not have section with given id create one
+    try:
+        insert_query = """INSERT INTO sections (id, userid, name, layout, background, position) 
+                          VALUES (%s,%s,%s,%s,%s,%s) 
+                          ON CONFLICT(id) DO
+                          UPDATE SET name =%s, layout=%s,background=%s
+                       """
+        insert = (event['id'],event['userId'],event['name'],event['layout'],event['background'],event['position'],event['name'],event['layout'],event['background'],)
+        cursor.execute(insert_query, insert)
+        conn.commit()
+    except Exception as e:
+        print(e)
+        response = {
+            "statusCode": 401,
+            "message": "Catastrophic error while creating sections"
+        }
+        raise Exception(json.dumps(response))
+    try:
+        #insert components to the components table, linked to sections table by sectionid
+        for item in event['data']:
+            insert_query = "INSERT INTO components (sectionid, type, value, slotid, posid) VALUES (%s,%s,%s,%s,%s)"
+            insert = (event['id'],item['type'],item['value'],item['slotid'],item['posid'],)
+            cursor.execute(insert_query, insert)
+            conn.commit()
+    except Exception as e:
+        response = {
+            "statusCode": 401,
+            "message": "Catastrophic error while creating components"
+        }
+        raise Exception(json.dumps(response))
+    return {
+        "message":"Successfully saved user sections and components"
+    }
 ```
 
 7. loadSections:  
 
 ```python
+import json
+import psycopg2
+import os
+
+def lambda_handler(event, context):
+    
+    #Check event for parameters, and their length, if they are not found raise error
+    if not("userId" in event):
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    if len(event['userId'])<=0:
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    
+    try:
+        #Connect to database
+        conn = psycopg2.connect(
+            host=os.environ['host'],
+            database=os.environ['database'],
+            user=os.environ['user'],
+            password=os.environ['password']
+        )
+        cursor = conn.cursor()
+        #Select all user sections by user id
+        postgreSQL_select_Query = "SELECT * FROM sections WHERE userid=%s"
+        cursor.execute(postgreSQL_select_Query, (event['userId'],))
+        sections = cursor.fetchall()
+        #Make a JSON array
+        resp = []
+        for section in sections:
+            item = {
+                "id": section[0],
+                "name": section[2],
+                "position":section[5]
+            }
+            resp.append(item)
+        return resp
+    except:
+        response = {
+                "statusCode": 401,
+                "message": "Catastrophic error when selecting user sections"
+            }
+        raise Exception(json.dumps(response))
+    
+    return {
+        "statusCode": 401,
+        "message": "Catastrophic error, lambda function did not properly return"
+    }
 
 ```
 
 8. loadComponents:  
 
 ```python
+import json
+import psycopg2
+import os
 
+def lambda_handler(event, context):
+    #Check event for parameters, and their length, if they are not found raise error
+    if not("sectionId" in event):
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    
+    if len(event['sectionId'])<=0:
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+
+    try:
+        #Connect to the database
+        conn = psycopg2.connect(
+            host=os.environ['host'],
+            database=os.environ['database'],
+            user=os.environ['user'],
+            password=os.environ['password']
+        )
+        cursor = conn.cursor()
+        #Select all components in section by sectionId
+        postgreSQL_select_Query = "SELECT * FROM components WHERE sectionid=%s"
+        cursor.execute(postgreSQL_select_Query, (event['sectionId'],))
+        components = cursor.fetchall()
+        #Select section by sectionId to grab layout and background
+        section_query = "SELECT * FROM sections WHERE id=%s"
+        cursor.execute(section_query, (event['sectionId'],))
+        section = cursor.fetchall()
+        #Make a JSON array for components
+        resp = []
+        for component in components:
+            print(component)
+            item = {
+                "type": component[1],
+                "value": component[2],
+                "slotid":component[3],
+                "posid":component[3]
+            }
+            resp.append(item)
+        return {
+            "layout": section[0][3],
+            "background": section[0][4],
+            "components": resp
+        }
+    except:
+        response = {
+                "statusCode": 401,
+                "message": "Catastrophic error when selecting user sections"
+            }
+        raise Exception(json.dumps(response))
+    
+    return {
+        "statusCode": 401,
+        "message": "Catastrophic error, lambda function did not properly return"
+    }
 ```
 
 9. deleteSection:  
 
 ```python
+import json
+import psycopg2
+import os
+
+def lambda_handler(event, context):
+    #Check event for parameters, and their length, if they are not found raise error
+    if not("userId" in event) or not("sectionId" in event):
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    if len(event['userId'])<=0 or len(event['sectionId'])<=0:
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    #Default response
+    response = {
+        "statusCode": 401,
+        "message": "Catastrophic error"
+    }
+    
+    try:
+        #Connect to database
+        conn = psycopg2.connect(
+            host=os.environ['host'],
+            database=os.environ['database'],
+            user=os.environ['user'],
+            password=os.environ['password']
+        )
+        cursor = conn.cursor()
+        #check if user has section with given id
+        check_if_section_exists_for_user = "SELECT * FROM sections WHERE userid=%s"
+        cursor.execute(check_if_section_exists_for_user, (event['userId'],))
+        user_sections = cursor.fetchall()
+        #if user has section by given id, delete it. this also deletes components linked to the section by cascading.
+        if user_sections:
+            try:
+                delete_query = "DELETE FROM sections WHERE id = %s"
+                cursor.execute(delete_query, (event['sectionId'],))
+                conn.commit()
+                return {
+                    "message": "Successfully deleted section"
+                }
+            except:
+                response = {
+                    "statusCode": 401,
+                    "message": "Catastrophic error while deleting section"
+                }
+    except:
+        raise Exception(json.dumps(response))
+    
+    return {
+        "statusCode": 401,
+        "message": "No sections found with given parameters"
+    }
 
 ```
 
 10. deleteAccount:  
 
 ```python
+import json
+import psycopg2
+import os
+import bcrypt
+
+def lambda_handler(event, context):
+    #Check event for parameters, and their length, if they are not found raise error
+    if not("userId" in event) or not("password" in event):
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    
+    if len(event['userId'])<=0 or len(event['password'])<=0:
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    
+
+    
+    try:
+        #Connect to the database
+        conn = psycopg2.connect(
+            host=os.environ['host'],
+            database=os.environ['database'],
+            user=os.environ['user'],
+            password=os.environ['password']
+        )
+        cursor = conn.cursor()
+        #Select user by id, if no user is found, raise error
+        query = "SELECT * FROM users WHERE id=%s"
+        cursor.execute(query, (event['userId'],))
+        user = cursor.fetchall()
+        if(len(user) == 0):
+            response = {
+                "statusCode": 401,
+                "message": "Could not identify user, credetials might be wrong"
+            }
+            raise Exception(json.dumps(response))
+        #Check if password and hash match, if they dont, raise error
+        if not bcrypt.checkpw(event['password'].encode(), user[0][3].encode()):
+            response = {
+                "statusCode": 401,
+                "message": "Could not identify user, credetials might be wrong"
+                
+            }
+            raise Exception(json.dumps(response))
+        #If they match, delete user account
+        else:
+            delete_query = "DELETE FROM users WHERE id = %s"
+            cursor.execute(delete_query, (str(event['userId']),))
+            conn.commit()
+            return {
+                "message":"Account successfully deleted"
+            }
+    except:
+        response = {
+            "statusCode": 401,
+            "message": "Failed to delete account"
+        }
+        raise Exception(json.dumps(response))
+    response = {
+            "statusCode": 401,
+            "message": "Lambda function did not properly return"
+        }
+    raise Exception(json.dumps(response))
 
 ```
 
 11. getSignedUrl:  
 
 ```python
+import json
+import boto3
+import os
 
+def lambda_handler(event, context):
+    
+    #Check event for parameters, and their length, if they are not found raise error
+    if not("fileName" in event) or not ("fileType" in event):
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    if len(event['fileName'])<=0 or len(event['fileType'])<=0:
+        response = {
+            "statusCode": 401,
+            "message": "Missing arguments"
+        }
+        raise Exception(json.dumps(response))
+    #Connect to S3 and generate a link that frontend can upload files to
+    try:
+        s3 = boto3.client('s3',
+             aws_access_key_id=os.environ['S3_AWS_ACCESS_KEY_ID'], 
+             aws_secret_access_key=os.environ['S3_AWS_SECRET_ACCESS_KEY'], 
+             region_name=os.environ['S3_REGION']
+             )
+        url = s3.generate_presigned_url(
+            ClientMethod='put_object',
+            Params={
+                'Bucket': 'portfoliopro',
+                'Key': event['fileName'],
+                'ContentType': event['fileType']
+            },
+            ExpiresIn=36000
+        )
+    except:
+        response = {
+            "statusCode": 401,
+            "message": "Catastrophic error while accessing S3 bucket"
+        }
+        raise Exception(json.dumps(response))
+    return {
+        "url": url
+    }
 ```
 
 12. updatePreviewStatus:  
