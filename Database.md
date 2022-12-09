@@ -1,3 +1,4 @@
+
 - User has 1 portfolio website
 - Portfolio website has multiple sections, links to sections also in navigation
 - Section has 1 heading and 1 layout component (grid/image gallery/video gallery/side-scroller)
@@ -29,3 +30,5 @@ https://aws.amazon.com/getting-started/hands-on/create-connect-postgresql-db/
 
 - Different DB for media items and other stuff
 RDS Postgres
+
+![databasediagram2](https://user-images.githubusercontent.com/47073323/206758595-c0dbaf79-85ef-4f15-8e2e-6ac96f6d1fc5.PNG)
