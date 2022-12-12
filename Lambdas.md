@@ -447,7 +447,12 @@ def lambda_handler(event, context):
             delete_query = "DELETE FROM pending_users WHERE id = %s"
             cursor.execute(delete_query, (str(user_records[0]),))
             conn.commit()
-        
+    except:
+        response = {
+            "statusCode": 401,
+            "message": "User not found in pending_users"
+        }
+        raise Exception(json.dumps(response))    
     return {
         "message":"Successfully verified user"
     }
